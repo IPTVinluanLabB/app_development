@@ -82,21 +82,21 @@ export async function createInvoice(prevState: State, formData: FormData) {
       VALUES (${customerId}, ${amountInCents}, ${status}, ${date})
     `;
   } catch (error) {
-    // If a database error occurs, return a more specific error.
+    console.error('Database Error: Failed to create invoice:', error);
     return {
       message: 'Database Error: Failed to Create Invoice.',
     };
   }
  
   // Revalidate the cache for the invoices page and redirect the user.
+  revalidatePath('/dashboard');
   revalidatePath('/dashboard/invoices');
   redirect('/dashboard/invoices');
 }
 
 export async function deleteInvoice(id: string) {
-  throw new Error('Failed to Delete Invoice');
-
   await sql`DELETE FROM invoices WHERE id = ${id}`;
+  revalidatePath('/dashboard');
   revalidatePath('/dashboard/invoices');
 }
 
@@ -131,6 +131,7 @@ export async function updateInvoice(
     return { message: 'Database Error: Failed to Update Invoice.' };
   }
  
+  revalidatePath('/dashboard');
   revalidatePath('/dashboard/invoices');
   redirect('/dashboard/invoices');
 }

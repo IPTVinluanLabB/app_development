@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import postgres from 'postgres';
+import { revalidatePath } from 'next/cache';
 import { invoices, customers, revenue, users } from '../lib/placeholder-data';
 
 const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require', prepare: false });
@@ -107,6 +108,9 @@ export async function GET() {
     await seedCustomers();
     await seedInvoices();
     await seedRevenue();
+
+    revalidatePath('/dashboard');
+    revalidatePath('/dashboard/invoices');
 
     return Response.json({ message: 'Database seeded successfully' });
   } catch (error) {
